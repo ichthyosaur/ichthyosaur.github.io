@@ -12,6 +12,8 @@ profile:
     <div class="profile-socials">
       <a href="mailto:fujiayan@live.com" title="Email" aria-label="Email"><i class="fa-solid fa-envelope"></i> Email</a>
       <a href="https://github.com/ichthyosaur" title="GitHub" aria-label="GitHub" target="_blank" rel="external nofollow noopener"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="https://x.com/EclipsePKU" title="X" aria-label="X" target="_blank" rel="external nofollow noopener"><i class="fa-brands fa-x-twitter"></i> X</a>
+      <a href="https://www.zhihu.com/people/itk-75" title="Zhihu" aria-label="Zhihu" target="_blank" rel="external nofollow noopener"><i class="fa-brands fa-zhihu zhihu-icon"></i> Zhihu</a>
     </div>
 
 selected_papers: false

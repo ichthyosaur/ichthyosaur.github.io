@@ -37,6 +37,7 @@
 :root {
   --global-theme-color: #5183a6;
   --global-hover-color: #386a8c;
+  --global-code-bg-color: #f1f5f9;
 }
 
 html[data-theme="dark"] {
@@ -469,6 +470,181 @@ footer.sticky-bottom {
   background-color: #fff;
 }
 
+// Typography: Source Serif 4 for all headings & card/paper titles + Inter for all body/UI + JetBrains Mono for code.
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.post-header > h1.post-title,
+#navbar .navbar-brand.title,
+.publications ol.bibliography li .title,
+.blog-teaser-title,
+.blog-card-title {
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.015em;
+}
+
+.publications ol.bibliography li .title {
+  font-size: 1.16rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--global-text-color);
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.post article {
+  line-height: 1.7;
+}
+
+// Frosted glass navbar & minimal magnifying-glass search toggle.
+#navbar {
+  background-color: color-mix(in srgb, var(--global-bg-color) 84%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--global-divider-color) 65%, transparent);
+}
+
+#search-toggle .nav-link {
+  font-size: 0;
+  display: inline-flex;
+  align-items: center;
+  padding-left: 0.45rem;
+  padding-right: 0.45rem;
+
+  i {
+    font-size: 0.95rem;
+  }
+}
+
+// Blog list light cards (/blog/).
+.post-list.blog-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-top: 1.25rem;
+
+  li.blog-list-card {
+    border: 1px solid color-mix(in srgb, var(--global-divider-color) 85%, transparent);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+
+    &:hover {
+      border-color: var(--global-theme-color);
+      box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .blog-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .blog-card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.38;
+      margin-top: 0;
+      margin-bottom: 0.45rem;
+    }
+
+    .blog-card-desc {
+      font-size: 0.93rem;
+      line-height: 1.6;
+      color: var(--global-text-color-light);
+      margin-bottom: 0.75rem;
+    }
+
+    .blog-tag-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    a.blog-tag-pill {
+      display: inline-block;
+      padding: 0.14rem 0.55rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--global-text-color-light);
+      background-color: color-mix(in srgb, var(--global-divider-color) 32%, transparent);
+      border: 1px solid color-mix(in srgb, var(--global-divider-color) 65%, transparent);
+      border-radius: 999px;
+      text-decoration: none;
+      transition:
+        color 0.18s ease,
+        border-color 0.18s ease,
+        background-color 0.18s ease;
+
+      &:hover {
+        color: var(--global-theme-color);
+        border-color: color-mix(in srgb, var(--global-theme-color) 45%, transparent);
+        background-color: color-mix(in srgb, var(--global-theme-color) 10%, transparent);
+      }
+    }
+  }
+}
+
+html[data-theme="dark"] .post-list.blog-card-list li.blog-list-card:hover {
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.32);
+}
+
+// Publications page light cards & search input (/publications/).
+.bibsearch-form-input {
+  border-radius: 8px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--global-divider-color) 90%, transparent);
+  background-color: var(--global-card-bg-color);
+  transition: border-color 0.2s ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--global-theme-color);
+  }
+}
+
+.post > article > .publications ol.bibliography li {
+  background-color: var(--global-card-bg-color);
+  border: 1px solid color-mix(in srgb, var(--global-divider-color) 85%, transparent);
+  border-radius: 10px;
+  padding: 1.1rem 1.35rem;
+  margin-bottom: 1.1rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--global-theme-color) 65%, transparent);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+}
+
+html[data-theme="dark"] .post > article > .publications ol.bibliography li:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
 .publications ol.bibliography li .periodical:has(.venue-iclr)::before {
   content: "";
   display: inline-block;
@@ -480,4 +656,29 @@ footer.sticky-bottom {
   border: 1px solid color-mix(in srgb, var(--global-divider-color) 90%, transparent);
   background: #fff url("/assets/img/iclr-logo.svg") center / 78% no-repeat;
   box-sizing: border-box;
+}
+
+.pub-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+
+  i {
+    font-size: 0.95em;
+  }
+}
+
+.pub-link-icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.14em;
+}
+
+.zhihu-icon {
+  color: #0066ff;
+}
+
+html[data-theme="dark"] .zhihu-icon {
+  color: #60a5fa;
 }
