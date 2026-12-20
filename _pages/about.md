@@ -33,7 +33,7 @@ I am always happy to discuss research ideas in reinforcement learning for LLMs. 
 {% include selected_papers.liquid %}
 
 <figure>
-  <img src="{{ '/assets/img/publications/pact-ppo-workflow.png' | relative_url }}" alt="PPO and PACT training workflows compared." style="display: block; width: 75%; height: auto; margin-left: 0; margin-right: auto; background: white;" loading="lazy">
+  <img class="diagram-light" src="{{ '/assets/img/publications/pact-ppo-workflow.png' | relative_url }}" alt="PPO and PACT training workflows compared." style="display: block; width: 75%; height: auto; margin-left: 0; margin-right: auto;" loading="lazy">
 </figure>
 
 We prove that three regularity conditions—Completeness, Prefix Consistency, and Neutrality—uniquely determine token-level credit, providing a unified perspective on OPD, RLOO, and GAE. We establish approximate credit sparsity under bounded outcome rewards and show how intermediate critic errors can become comparable to the underlying credit. These findings motivate Policy Aligned Critic Training (PACT), which uses an Actor-then-Critic update order and importance sampling correction to better align the critic with the updated policy. PACT achieves 72.87% average accuracy across four agentic mathematical reasoning benchmarks and 67.4% on SWE-bench Verified, outperforming GRPO and PPO in both settings.

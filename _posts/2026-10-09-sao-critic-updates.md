@@ -19,7 +19,7 @@ That motivation naturally suggests a critic-first ordering on each rollout batch
 ## Old values vs. post-update values in PPO
 
 <figure>
-  <img src="{{ '/assets/img/blog/ppo-independent-updates.png' | relative_url }}" alt="PPO data flow: old actor rollout, critic forward pass, independent actor and critic updates, and new actor rollout." style="width: 100%; height: auto; background: white;">
+  <img class="diagram-light" src="{{ '/assets/img/blog/ppo-independent-updates.png' | relative_url }}" alt="PPO data flow: old actor rollout, critic forward pass, independent actor and critic updates, and new actor rollout." style="width: 100%; height: auto;">
   <figcaption>A schematic PPO training pipeline, omitting details outside the scope of this discussion.</figcaption>
 </figure>
 

@@ -140,3 +140,36 @@ html[data-theme="dark"] {
     margin-top: 0.5rem;
   }
 }
+
+.diagram-light {
+  background-color: #fff;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+html[data-theme="dark"] .diagram-light {
+  background-color: #f8fafc;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+}
+
+.rss-subscribe {
+  font-size: 0.85rem;
+  margin-top: -1rem;
+
+  a {
+    color: var(--global-text-color-light);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--global-theme-color);
+    }
+  }
+}
+
+footer.sticky-bottom {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  font-size: 0.825rem;
+  color: var(--global-text-color-light);
+}
