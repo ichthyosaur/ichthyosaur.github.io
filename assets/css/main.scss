@@ -116,21 +116,25 @@ html[data-theme="dark"] .profile figure img {
 }
 
 .profile-socials {
-  display: flex;
-  justify-content: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  width: 100%;
 
   a {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.65rem;
-    font-size: 0.85rem;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.34rem 0.6rem;
+    font-size: 0.84rem;
+    font-weight: 500;
     color: var(--global-text-color);
-    border: 1px solid var(--global-divider-color);
-    border-radius: 999px;
+    background-color: var(--global-card-bg-color);
+    border: 1px solid color-mix(in srgb, var(--global-divider-color) 85%, transparent);
+    border-radius: 8px;
     text-decoration: none;
+    white-space: nowrap;
     transition:
       border-color 0.2s ease,
       color 0.2s ease,
@@ -139,6 +143,7 @@ html[data-theme="dark"] .profile figure img {
     &:hover {
       color: var(--global-theme-color);
       border-color: var(--global-theme-color);
+      background-color: color-mix(in srgb, var(--global-theme-color) 6%, var(--global-card-bg-color));
       text-decoration: none;
     }
   }
