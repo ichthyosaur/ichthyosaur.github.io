@@ -3,7 +3,8 @@ layout: post
 title: "A Variance-Stabilizing Perspective on GRPO Advantage Normalization"
 date: 2026-08-03 12:00:00 +0800
 description: "Connecting GRPO's standard-deviation normalization to a minimax variance-stabilizing transformation of binary success rates."
-thumbnail: /assets/img/blog/grpo-variance-teaser.svg
+thumbnail: /assets/img/blog/grpo-variance-hero.jpg
+og_image: /assets/img/blog/grpo-variance-hero.jpg
 tags: [Reinforcement Learning, LLM, GRPO]
 categories: [Research Notes]
 related_posts: false
@@ -12,6 +13,10 @@ citation: true
 toc:
   sidebar: left
 ---
+
+<figure class="post-hero-art">
+  <img src="{{ '/assets/img/blog/grpo-variance-hero.jpg' | relative_url }}" alt="Architectural watercolor elevation illustrating variance stabilization from a curved dome to a level horizon">
+</figure>
 
 In critic-free LLM reinforcement learning, RLOO ([Ahmadian et al., 2024](#ref-rloo)) and DeepSeek-V3.2 ([DeepSeek-AI, 2025b](#ref-deepseek-v32), Section 3.1) center rollout rewards around a group baseline without dividing by the reward standard deviation, staying directly aligned with REINFORCE ([Williams, 1992](#ref-reinforce)). For a fixed group size $$G > 1$$, RLOO's leave-one-out centering simply rescales group-mean centering by $$G/(G-1)$$. Original GRPO ([Shao et al., 2024](#ref-deepseekmath), Section 4.1.2) goes one step further and divides by the group standard deviation—a design choice re-examined across subsequent group-based methods such as Dr. GRPO ([Liu et al., 2025](#ref-dr-grpo)), which removes it as a source of prompt-level difficulty bias, and GSPO ([Zheng et al., 2025](#ref-gspo)).
 

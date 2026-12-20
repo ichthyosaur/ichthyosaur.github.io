@@ -3,7 +3,8 @@ layout: post
 title: "Loss Normalization in Harness RL: An Asymptotic Policy Gradient Theorem on DAGs"
 date: 2026-12-16 23:27:00 +0800
 description: "Modeling Harness RL rollouts as random token-level DAGs to prove asymptotic unbiasedness of batch-wide token-mean and decompose the permanent biases of rollout- and segment-level normalizations."
-thumbnail: /assets/img/blog/harness-dag-teaser.svg?v=2
+thumbnail: /assets/img/blog/harness-rl-hero.jpg
+og_image: /assets/img/blog/harness-rl-hero.jpg
 tags: [Reinforcement Learning, LLM, Agentic RL, DAPO, GRPO]
 categories: [Research Notes]
 related_posts: false
@@ -12,6 +13,10 @@ citation: true
 toc:
   sidebar: left
 ---
+
+<figure class="post-hero-art">
+  <img src="{{ '/assets/img/blog/harness-rl-hero.jpg' | relative_url }}" alt="Architectural watercolor illustration of a branching and re-merging directed acyclic graph">
+</figure>
 
 In single-chain LLM reinforcement learning, each rollout produces a single token sequence, so loss normalization comes down to choosing between original GRPO's `seq-mean-token-mean` ([Shao et al., 2024](#ref-grpo)) and DAPO's batch-wide `token-mean` ([Yu et al., 2025](#ref-dapo)). In **Harness RL**, where the training backend connects to an external agent harness through a proxy, a single rollout dynamically produces multiple discrete `segments` whose count and individual lengths are both random variables. Normalization correspondingly splits across segment-level, rollout-level, and batch-wide token-level granularities.
 

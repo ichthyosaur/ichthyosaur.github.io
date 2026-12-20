@@ -3,7 +3,8 @@ layout: post
 title: "In-Sample Bias in SAO's Critic Updates"
 date: 2026-10-09 17:40:00 +0800
 description: "Why a lower critic loss on the current rollout batch does not necessarily mean better value estimates for the actor."
-thumbnail: /assets/img/blog/sao-critic-teaser.svg
+thumbnail: /assets/img/blog/sao-critic-hero.jpg
+og_image: /assets/img/blog/sao-critic-hero.jpg
 tags: [Reinforcement Learning, LLM, PPO, Critic]
 categories: [Research Notes]
 related_posts: false
@@ -12,6 +13,10 @@ citation: true
 toc:
   sidebar: left
 ---
+
+<figure class="post-hero-art">
+  <img src="{{ '/assets/img/blog/sao-critic-hero.jpg' | relative_url }}" alt="Overhead watercolor study contrasting a straight undisturbed channel with an inward-coiling terracotta spiral basin">
+</figure>
 
 Value-estimation error and critic lag are well-known bottlenecks in long-horizon LLM reinforcement learning, motivating a line of value-optimization studies such as VinePPO ([Kazemnejad et al., 2024](#ref-vineppo)), VC-PPO ([Yuan et al., 2025](#ref-vc-ppo)), and VAPO ([Yue et al., 2025](#ref-vapo)). Single-Rollout Asynchronous Optimization (SAO; [Hou et al., 2026](#ref-sao)), used in the agentic RL pipeline of GLM-5.2, likewise attributes part of actor-critic instability to inaccurate value estimates and the resulting noisy advantages. Under its “Faster Value Update than Policy” design, the critic takes $$K > 1$$ gradient updates per policy update ($$K = 2$$ in its experiments) so that the value network can adapt to the current policy before its estimates are used to compute advantages.
 

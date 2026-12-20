@@ -3,7 +3,8 @@ layout: post
 title: "Token-Mean Aggregation Is Asymptotically Unbiased"
 date: 2026-05-27 12:00:00 +0800
 description: "How the law of large numbers explains the asymptotic unbiasedness of token-mean aggregation, up to a positive gradient scale."
-thumbnail: /assets/img/blog/token-mean-teaser.svg
+thumbnail: /assets/img/blog/token-mean-hero.jpg
+og_image: /assets/img/blog/token-mean-hero.jpg
 tags: [Reinforcement Learning, LLM, DAPO, GRPO]
 categories: [Research Notes]
 related_posts: false
@@ -12,6 +13,10 @@ citation: true
 toc:
   sidebar: left
 ---
+
+<figure class="post-hero-art">
+  <img src="{{ '/assets/img/blog/token-mean-hero.jpg' | relative_url }}" alt="Isometric watercolor illustration of unequal-height stone columns balanced on a level fulcrum beam">
+</figure>
 
 In LLM reinforcement learning, token-averaged surrogate losses inherited from PPO ([Schulman et al., 2017](#ref-ppo)) typically choose between two reductions, a distinction that became acute in long-chain-of-thought reasoning with large rollout-length dispersion ([DeepSeek-AI, 2025](#ref-deepseek-r1)). The original GRPO objective uses `seq-mean-token-mean`: it averages token losses within each response first and then averages across responses ([Shao et al., 2024](#ref-grpo), Section 4.1). DAPO instead uses batch-level `token-mean`, summing token losses across all responses in the batch and dividing by the total number of tokens ([Yu et al., 2025](#ref-dapo), Section 3.3).
 
