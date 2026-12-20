@@ -26,9 +26,6 @@ nav_order: 1
     </li>
   {% endfor %}
 </ul>
-<p class="rss-subscribe">
-  <a href="{{ '/feed.xml' | relative_url }}"><i class="fa-solid fa-rss fa-sm"></i> RSS Feed</a>
-</p>
 {% else %}
 No posts yet.
 {% endif %}
