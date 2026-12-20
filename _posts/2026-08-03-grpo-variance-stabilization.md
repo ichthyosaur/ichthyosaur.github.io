@@ -12,13 +12,13 @@ toc:
   sidebar: left
 ---
 
-In critic-free LLM reinforcement learning, RLOO ([Ahmadian et al., 2024](#ref-rloo)) and DeepSeek-V3.2 ([DeepSeek-AI, 2025](#ref-deepseek-v32), Section 3.1) center rollout rewards around a group baseline without dividing by the reward standard deviation, staying directly aligned with REINFORCE ([Williams, 1992](#ref-reinforce)). For a fixed group size $$G > 1$$, RLOO's leave-one-out centering simply rescales group-mean centering by $$G/(G-1)$$. Original GRPO ([Shao et al., 2024](#ref-deepseekmath), Section 4.1.2) goes one step further and divides by the group standard deviation—a factor that Dr. GRPO ([Liu et al., 2025](#ref-dr-grpo)) removes as a source of prompt-level difficulty bias.
+In critic-free LLM reinforcement learning, RLOO ([Ahmadian et al., 2024](#ref-rloo)) and DeepSeek-V3.2 ([DeepSeek-AI, 2025b](#ref-deepseek-v32), Section 3.1) center rollout rewards around a group baseline without dividing by the reward standard deviation, staying directly aligned with REINFORCE ([Williams, 1992](#ref-reinforce)). For a fixed group size $$G > 1$$, RLOO's leave-one-out centering simply rescales group-mean centering by $$G/(G-1)$$. Original GRPO ([Shao et al., 2024](#ref-deepseekmath), Section 4.1.2) goes one step further and divides by the group standard deviation—a design choice re-examined across subsequent group-based methods such as Dr. GRPO ([Liu et al., 2025](#ref-dr-grpo)), which removes it as a source of prompt-level difficulty bias, and GSPO ([Zheng et al., 2025](#ref-gspo)).
 
 Yet normalized GRPO remains a standard baseline. While replacing the linear expected success-rate objective $$\max_\theta \mathbb{E}_{x \sim \mathcal{D}}[p_\theta(x)]$$ with a monotonically transformed objective $$\max_\theta \mathbb{E}_{x \sim \mathcal{D}}[f(p_\theta(x))]$$ alters the relative weighting across prompts, GRPO's division by standard deviation singles out a specific transformation: under binary rewards in the large-group limit, it follows the gradient of the unique minimax variance-stabilizing transformation of the empirical success rate.
 
 ## Binary rewards and asymptotic estimation noise
 
-Fix a prompt $$x$$ and write $$p := p_\theta(x) \in (0, 1)$$ for the policy's success probability on $$x$$. Sampling $$G$$ independent rollouts yields binary rewards
+Fix a prompt $$x$$ and write $$p := p_\theta(x) \in (0, 1)$$ for the policy's success probability on $$x$$, as in verifiable-reward reasoning RL ([DeepSeek-AI, 2025a](#ref-deepseek-r1)). Sampling $$G$$ independent rollouts yields binary rewards
 
 $$
 R_1, \dots, R_G \overset{\mathrm{iid}}{\sim} \mathrm{Bernoulli}(p),
@@ -74,7 +74,7 @@ $$
 = \pi\sqrt{M},
 $$
 
-and therefore $$M \ge 1/\pi^2$$. Setting $$f_\star'(p) = \frac{1}{\pi\sqrt{p(1-p)}}$$ with $$f_\star(0) = 0$$ integrates directly to $$f_\star(p) = \frac{2}{\pi}\arcsin\sqrt{p}$$, satisfies $$f_\star(1) = 1$$, and yields $$V_{f_\star}(p) = 1/\pi^2$$ throughout $$(0, 1)$$. $$\square$$
+and therefore $$M \ge 1/\pi^2$$. Setting $$f_\star'(p) = \frac{1}{\pi\sqrt{p(1-p)}}$$ with $$f_\star(0) = 0$$ integrates directly to $$f_\star(p) = \frac{2}{\pi}\arcsin\sqrt{p}$$, satisfies $$f_\star(1) = 1$$, and yields $$V_{f_\star}(p) = 1/\pi^2$$ throughout $$(0, 1)$$, recovering the classical arcsine-square-root transformation for binomial proportions ([Anscombe, 1948](#ref-anscombe)). $$\square$$
 
 ## Population limit of normalized GRPO
 
@@ -115,13 +115,13 @@ $$
 = \pi\,\nabla_\theta \mathbb{E}_{x \sim \mathcal{D}}\!\left[f_\star(p_\theta(x))\right].
 $$
 
-Up to the constant factor $$\pi$$, normalized GRPO in the binary-reward population limit is exact gradient ascent on the minimax variance-stabilized objective $$\mathbb{E}_{x \sim \mathcal{D}}[f_\star(p_\theta(x))]$$. The tradeoff is transparent: equalizing the plug-in value estimator's asymptotic variance $$V_{f_\star}(p)$$ across interior success rates introduces the Jacobian factor $$1/\sqrt{p(1-p)}$$, upweighting prompts near $$p \in \{0, 1\}$$ relative to the linear pass@1 objective—precisely the difficulty-bias reweighting identified by [Liu et al. (2025)](#ref-dr-grpo). Because $$V_f(p)$$ governs the pointwise delta-method variance of $$f(\hat{p}_G)$$ on $$(0, 1)$$, actual policy-gradient variance and finite-group behavior near the boundaries still depend on score norms, zero-variance groups, and denominator smoothing.
+Up to the constant factor $$\pi$$, normalized GRPO in the binary-reward population limit is exact gradient ascent on the minimax variance-stabilized objective $$\mathbb{E}_{x \sim \mathcal{D}}[f_\star(p_\theta(x))]$$. The tradeoff is transparent: equalizing the plug-in value estimator's asymptotic variance $$V_{f_\star}(p)$$ across interior success rates introduces the Jacobian factor $$1/\sqrt{p(1-p)}$$, upweighting prompts near $$p \in \{0, 1\}$$ relative to the linear pass@1 objective—precisely the difficulty-bias reweighting identified by [Liu et al. (2025)](#ref-dr-grpo). Because $$V_f(p)$$ governs the pointwise delta-method variance of $$f(\hat{p}_G)$$ on $$(0, 1)$$, actual policy-gradient variance and finite-group behavior near the boundaries still depend on score norms, zero-variance groups—often filtered in practice via dynamic sampling ([Yu et al., 2025](#ref-dapo))—and denominator smoothing.
 
 ## References
 
 1. <span id="ref-rloo"></span>Arash Ahmadian et al. **Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs.** 2024. [arXiv:2402.14740](https://arxiv.org/abs/2402.14740).
 
-2. <span id="ref-deepseek-v32"></span>DeepSeek-AI. **DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models.** 2025. [arXiv:2512.02556](https://arxiv.org/abs/2512.02556).
+2. <span id="ref-deepseek-v32"></span>DeepSeek-AI. **DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models.** 2025b. [arXiv:2512.02556](https://arxiv.org/abs/2512.02556).
 
 3. <span id="ref-reinforce"></span>Ronald J. Williams. **Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning.** _Machine Learning_, 8, 229–256, 1992. [doi:10.1007/BF00992696](https://doi.org/10.1007/BF00992696).
 
@@ -129,4 +129,12 @@ Up to the constant factor $$\pi$$, normalized GRPO in the binary-reward populati
 
 5. <span id="ref-dr-grpo"></span>Zichen Liu et al. **Understanding R1-Zero-Like Training: A Critical Perspective.** 2025. [arXiv:2503.20783](https://arxiv.org/abs/2503.20783).
 
-6. <span id="ref-delta-method"></span>A. W. van der Vaart. **Asymptotic Statistics.** Cambridge University Press, 1998. [doi:10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).
+6. <span id="ref-gspo"></span>Chujie Zheng et al. **Group Sequence Policy Optimization.** 2025. [arXiv:2507.18071](https://arxiv.org/abs/2507.18071).
+
+7. <span id="ref-deepseek-r1"></span>DeepSeek-AI. **DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning.** 2025a. [arXiv:2501.12948](https://arxiv.org/abs/2501.12948).
+
+8. <span id="ref-delta-method"></span>A. W. van der Vaart. **Asymptotic Statistics.** Cambridge University Press, 1998. [doi:10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).
+
+9. <span id="ref-anscombe"></span>F. J. Anscombe. **The Transformation of Poisson, Binomial and Negative-Binomial Data.** _Biometrika_, 35, 246–254, 1948. [doi:10.1093/biomet/35.3-4.246](https://doi.org/10.1093/biomet/35.3-4.246).
+
+10. <span id="ref-dapo"></span>Qiying Yu et al. **DAPO: An Open-Source LLM Reinforcement Learning System at Scale.** 2025. [arXiv:2503.14476](https://arxiv.org/abs/2503.14476).

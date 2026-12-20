@@ -12,7 +12,7 @@ toc:
   sidebar: left
 ---
 
-In LLM reinforcement learning, loss aggregation typically chooses between two reductions. The original GRPO objective uses `seq-mean-token-mean`: it averages token losses within each response first and then averages across responses ([Shao et al., 2024](#ref-grpo), Section 4.1). DAPO instead uses batch-level `token-mean`, summing token losses across all responses in the batch and dividing by the total number of tokens ([Yu et al., 2025](#ref-dapo), Section 3.3).
+In LLM reinforcement learning, token-averaged surrogate losses inherited from PPO ([Schulman et al., 2017](#ref-ppo)) typically choose between two reductions, a distinction that became acute in long-chain-of-thought reasoning with large rollout-length dispersion ([DeepSeek-AI, 2025](#ref-deepseek-r1)). The original GRPO objective uses `seq-mean-token-mean`: it averages token losses within each response first and then averages across responses ([Shao et al., 2024](#ref-grpo), Section 4.1). DAPO instead uses batch-level `token-mean`, summing token losses across all responses in the batch and dividing by the total number of tokens ([Yu et al., 2025](#ref-dapo), Section 3.3).
 
 Because the total token count is random, a random denominator looks biased at first glance. Dividing numerator and denominator by the number of rollouts $$N$$, however, rewrites `token-mean` as the ratio of two i.i.d. sample averages. The law of large numbers then collapses this ratio to the expected policy gradient divided by the expected response length—a deterministic positive scalar that leaves the update direction intact. By contrast, placing the random factor $$1/L$$ inside the sample average converges to an expectation of ratios, which tilts the update direction whenever response length correlates with gradient contribution.
 
@@ -41,7 +41,7 @@ $$
 \end{aligned}
 $$
 
-Here and below, $$\mathbb{E}$$ denotes expectation under $$\tau \sim p_\theta(\cdot \mid x)$$ at fixed $$\theta$$. For any baseline $$b(x)$$ depending only on the prompt, $$\mathbb{E}[\nabla_\theta \log p_\theta(\tau \mid x)] = 0$$, so subtracting $$b(x)$$ leaves the expected gradient unchanged. Writing $$A(\tau) := R(\tau) - b(x)$$—treated as a stop-gradient weight in an unclipped on-policy surrogate—and defining the total token-gradient contribution of $$\tau$$ as
+Here and below, $$\mathbb{E}$$ denotes expectation under $$\tau \sim p_\theta(\cdot \mid x)$$ at fixed $$\theta$$. For any baseline $$b(x)$$ depending only on the prompt—as in REINFORCE with a prompt baseline or RLOO ([Ahmadian et al., 2024](#ref-rloo))—$$\mathbb{E}[\nabla_\theta \log p_\theta(\tau \mid x)] = 0$$, so subtracting $$b(x)$$ leaves the expected gradient unchanged. Writing $$A(\tau) := R(\tau) - b(x)$$—treated as a stop-gradient weight in an unclipped on-policy surrogate—and defining the total token-gradient contribution of $$\tau$$ as
 
 $$
 S(\tau) := A(\tau)\sum_{t=1}^{L}\nabla_\theta \log \pi_\theta(a_t \mid s_t),
@@ -121,18 +121,26 @@ $$
 = \mathbb{E}\!\left[\frac{1}{L}\right]\nabla_\theta J_x(\theta) + \mathrm{Cov}\!\left(S,\; \frac{1}{L}\right).
 $$
 
-The first term is a positive scalar multiple of the true gradient, whereas $$\mathrm{Cov}(S, 1/L)$$ is a permanent $$\Theta(1)$$ bias vector that does not vanish as $$N$$ grows. Whenever length and gradient contribution covary, $$\widehat{g}_{\mathrm{SM}}$$ shifts the limiting update direction—the response-length bias analyzed in Dr. GRPO ([Liu et al., 2025](#ref-dr-grpo), Section 3.1).
+The first term is a positive scalar multiple of the true gradient, whereas $$\mathrm{Cov}(S, 1/L)$$ is a permanent $$\Theta(1)$$ bias vector that does not vanish as $$N$$ grows. Whenever length and gradient contribution covary, $$\widehat{g}_{\mathrm{SM}}$$ shifts the limiting update direction—the response-length bias analyzed in Dr. GRPO ([Liu et al., 2025](#ref-dr-grpo), Section 3.1), and a key motivation behind sequence-level policy-optimization formulations such as GSPO ([Zheng et al., 2025](#ref-gspo)).
 
 Two consequences follow directly for multi-prompt training. First, when optimizing $$J(\theta) := \mathbb{E}_{x \sim \mathcal{D}}[J_x(\theta)]$$ over i.i.d. prompt-response pairs $$(x_i, \tau_i)$$ with a single batch-wide token denominator, the theorem and proof go through verbatim and yield $$\frac{1}{\mathbb{E}_{x,\tau}[L]}\nabla_\theta J(\theta)$$; normalizing each prompt group separately before averaging across prompts instead converges to $$\mathbb{E}_x[\nabla_\theta J_x(\theta)/\mathbb{E}[L \mid x]]$$, reweighting prompts by inverse expected length. Second, because $$\mathbb{E}_\theta[L]$$ varies with $$\theta$$ across training steps, $$1/\mathbb{E}_\theta[L]$$ acts as a policy-dependent step-size scalar rather than differentiating $$J_x(\theta)/\mathbb{E}_\theta[L]$$.
 
 ## References
 
-1. <span id="ref-dapo"></span>Qiying Yu et al. **DAPO: An Open-Source LLM Reinforcement Learning System at Scale.** 2025. [arXiv:2503.14476](https://arxiv.org/abs/2503.14476).
+1. <span id="ref-ppo"></span>John Schulman et al. **Proximal Policy Optimization Algorithms.** 2017. [arXiv:1707.06347](https://arxiv.org/abs/1707.06347).
 
-2. <span id="ref-grpo"></span>Zhihong Shao et al. **DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.** 2024. [arXiv:2402.03300](https://arxiv.org/abs/2402.03300).
+2. <span id="ref-deepseek-r1"></span>DeepSeek-AI. **DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning.** 2025. [arXiv:2501.12948](https://arxiv.org/abs/2501.12948).
 
-3. <span id="ref-reinforce"></span>Ronald J. Williams. **Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning.** _Machine Learning_, 8, 229–256, 1992. [doi:10.1007/BF00992696](https://doi.org/10.1007/BF00992696).
+3. <span id="ref-grpo"></span>Zhihong Shao et al. **DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.** 2024. [arXiv:2402.03300](https://arxiv.org/abs/2402.03300).
 
-4. <span id="ref-van-der-vaart"></span>A. W. van der Vaart. **Asymptotic Statistics.** Cambridge University Press, 1998. [doi:10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).
+4. <span id="ref-dapo"></span>Qiying Yu et al. **DAPO: An Open-Source LLM Reinforcement Learning System at Scale.** 2025. [arXiv:2503.14476](https://arxiv.org/abs/2503.14476).
 
-5. <span id="ref-dr-grpo"></span>Zichen Liu et al. **Understanding R1-Zero-Like Training: A Critical Perspective.** 2025. [arXiv:2503.20783](https://arxiv.org/abs/2503.20783).
+5. <span id="ref-reinforce"></span>Ronald J. Williams. **Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning.** _Machine Learning_, 8, 229–256, 1992. [doi:10.1007/BF00992696](https://doi.org/10.1007/BF00992696).
+
+6. <span id="ref-rloo"></span>Arash Ahmadian et al. **Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs.** 2024. [arXiv:2402.14740](https://arxiv.org/abs/2402.14740).
+
+7. <span id="ref-van-der-vaart"></span>A. W. van der Vaart. **Asymptotic Statistics.** Cambridge University Press, 1998. [doi:10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).
+
+8. <span id="ref-dr-grpo"></span>Zichen Liu et al. **Understanding R1-Zero-Like Training: A Critical Perspective.** 2025. [arXiv:2503.20783](https://arxiv.org/abs/2503.20783).
+
+9. <span id="ref-gspo"></span>Chujie Zheng et al. **Group Sequence Policy Optimization.** 2025. [arXiv:2507.18071](https://arxiv.org/abs/2507.18071).

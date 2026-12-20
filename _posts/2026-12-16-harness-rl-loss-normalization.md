@@ -14,11 +14,11 @@ toc:
 
 In single-chain LLM reinforcement learning, each rollout produces a single token sequence, so loss normalization comes down to choosing between original GRPO's `seq-mean-token-mean` ([Shao et al., 2024](#ref-grpo)) and DAPO's batch-wide `token-mean` ([Yu et al., 2025](#ref-dapo)). In **Harness RL**, where the training backend connects to an external agent harness through a proxy, a single rollout dynamically produces multiple discrete `segments` whose count and individual lengths are both random variables. Normalization correspondingly splits across segment-level, rollout-level, and batch-wide token-level granularities.
 
-Existing systems diverge sharply on this choice. CompactionRL ([Li et al., 2026](#ref-compaction-rl)) adopts batch-wide `token-mean` under PPO; Agent Lightning v1.0 ([He et al., 2026](#ref-agent-lightning)) and `slime` use `rollout-level token-mean`; and several multi-agent workflows retain segment-level `seq-mean-token-mean` ([Zeng et al., 2026](#ref-marl-workflows)), reporting that when multiple roles share weights, shorter-output roles dominate gradient updates. Although these reductions look like minor differences in averaging order, they optimize genuinely inequivalent objectives in the policy-gradient sense.
+Existing systems diverge sharply on this choice. CompactionRL ([Li et al., 2026](#ref-compaction-rl)) adopts batch-wide `token-mean` under PPO ([Schulman et al., 2017](#ref-ppo)); Agent Lightning v1.0 ([He et al., 2026](#ref-agent-lightning)) and `slime` use `rollout-level token-mean`; and several multi-agent workflows retain segment-level `seq-mean-token-mean` ([Zeng et al., 2026](#ref-marl-workflows)), reporting that when multiple roles share weights, shorter-output roles dominate gradient updates. Although these reductions look like minor differences in averaging order, they optimize genuinely inequivalent objectives in the policy-gradient sense.
 
 ## Formulating Harness RL as a Token-Level DAG
 
-To analyze these reductions uniformly, we abstract each action-token generation event in a rollout as a node $$v$$ (paired with any environment or tool observation $$o_v$$ triggered immediately after $$v$$, with $$o_v$$ empty on ordinary generation steps) and represent direct contextual data dependency by a directed edge $$u \to v$$. Within a single `segment`, consecutive tokens form a simple directed chain. In real Harness RL, however, new segments and cross-segment dependencies arise well beyond multi-turn tool calls: context compaction near the context limit (calling the model to summarize before continuing in a fresh context), retokenization breaks when an external harness rewrites message templates, folds prior outputs, or dynamically adds or removes tools, fork-join execution where a parent agent spawns subagents in isolated contexts before merging their results, planner-executor separation with independent memory reads and writes, and evaluator-optimizer or multi-agent review-and-retry loops.
+To analyze these reductions uniformly, we abstract each action-token generation event in a rollout as a node $$v$$ (paired with any environment or tool observation $$o_v$$ triggered immediately after $$v$$, with $$o_v$$ empty on ordinary generation steps) and represent direct contextual data dependency by a directed edge $$u \to v$$. Within a single `segment`, consecutive tokens form a simple directed chain. In real Harness RL, however, new segments and cross-segment dependencies arise well beyond multi-turn tool and search calls ([Jin et al., 2025](#ref-search-r1)): context compaction near the context limit (calling the model to summarize before continuing in a fresh context), retokenization breaks when an external harness rewrites message templates, folds prior outputs, or dynamically adds or removes tools, fork-join execution where a parent agent spawns subagents in isolated contexts before merging their results, planner-executor separation with independent memory reads and writes, and evaluator-optimizer or multi-agent review-and-retry loops.
 
 Crucially, a node $$v$$ denotes a **specific token-generation event** rather than a static agent role or workflow module. Whenever a directed edge $$u \to v$$ exists, generating $$v$$ conditioned on the output of $$u$$ or on environment feedback triggered by $$u$$, which physically enforces strict timestamp ordering $$t(u) < t(v)$$. Because timestamps strictly increase along every directed edge, no directed cycle can occur: even iterative revision or failure-retry loops unfold in time as acyclic sequences of new generation events. Combined with a finite token budget per rollout, every Harness rollout induces a random finite directed acyclic graph $$G = (V, E)$$.
 
@@ -48,7 +48,7 @@ $$
 \nabla_\theta \log p_\theta(\tau \mid x) = \sum_{v \in V} \nabla_\theta \log \pi_\theta(a_v \mid s_v).
 $$
 
-Under standard conditions allowing differentiation under the expectation, the policy gradient on the DAG is
+Under standard conditions allowing differentiation under the expectation, the score-function estimator ([Williams, 1992](#ref-reinforce))—generalized to stochastic computation graphs ([Schulman et al., 2015](#ref-scg))—gives the policy gradient on the DAG:
 
 $$
 \nabla_\theta J_x(\theta)
@@ -57,7 +57,7 @@ $$
 = \mathbb{E}\!\left[R(\tau)\sum_{v \in V}\nabla_\theta \log \pi_\theta(a_v \mid s_v)\right].
 $$
 
-Furthermore, whether node $$v$$ is triggered is completely determined by its causal history. For any baseline $$b(s_v)$$ depending only on $$s_v$$, the identity $$\mathbb{E}[\nabla_\theta \log \pi_\theta(a_v \mid s_v) \mid s_v] = 0$$ and the tower property ensure zero expected gradient contribution. More generally, for any unbiased node-level advantage estimator $$A_v$$ (such as $$A_v = R(\tau) - b(s_v)$$ or exact step-wise causal advantages), defining the rollout's total gradient contribution as
+Furthermore, whether node $$v$$ is triggered is completely determined by its causal history. For any baseline $$b(s_v)$$ depending only on $$s_v$$, the identity $$\mathbb{E}[\nabla_\theta \log \pi_\theta(a_v \mid s_v) \mid s_v] = 0$$ and the tower property ensure zero expected gradient contribution. More generally, for any unbiased node-level advantage estimator $$A_v$$ (such as $$A_v = R(\tau) - b(s_v)$$ or exact step-wise causal advantages; [Fu et al., 2026](#ref-pact)), defining the rollout's total gradient contribution as
 
 $$
 S(\tau) := \sum_{v \in V} A_v \nabla_\theta \log \pi_\theta(a_v \mid s_v)
@@ -101,7 +101,7 @@ $$
 \bar{L}_N \xrightarrow{\mathrm{a.s.}} \mathbb{E}[L] \ge 1.
 $$
 
-Continuity of division at a strictly positive denominator immediately gives $$\widehat{g}_{\mathrm{TM}} \xrightarrow{\mathrm{a.s.}} \frac{1}{\mathbb{E}[L]}\nabla_\theta J_x(\theta)$$.
+Continuity of division at a strictly positive denominator immediately gives $$\widehat{g}_{\mathrm{TM}} \xrightarrow{\mathrm{a.s.}} \frac{1}{\mathbb{E}[L]}\nabla_\theta J_x(\theta)$$ (see [van der Vaart, 1998](#ref-van-der-vaart), Chapter 2).
 
 For convergence in expectation, $$L_i \ge 1$$ implies $$\bar{L}_N \ge 1$$, so the triangle inequality and Cauchy–Schwarz yield
 
@@ -139,7 +139,7 @@ $$
 \widehat{g}_{\mathrm{DivM}} := \frac{1}{N}\sum_{i=1}^{N}\frac{S_i}{M_i} \xrightarrow{\mathrm{a.s.}} \mathbb{E}\!\left[\frac{S}{M}\right].
 $$
 
-The contrast is stark. Both $$\widehat{g}_{\mathrm{Seg}}$$ and $$\widehat{g}_{\mathrm{DivM}}$$ depend explicitly on the partition $$\{C_m\}$$: even when the underlying probabilistic DAG $$G = (V, E)$$ is completely unchanged, merely altering how retokenization slices segments changes the limiting gradient. Even $$\widehat{g}_{\mathrm{Rollout}}$$, which avoids partition dependence, generally satisfies $$\mathbb{E}[S/L] \neq \mathbb{E}[S]/\mathbb{E}[L]$$ whenever $$S$$ and $$L$$ covary, simply lifting single-chain GRPO's length bias from the segment level to the rollout level.
+The contrast is stark. Both $$\widehat{g}_{\mathrm{Seg}}$$ and $$\widehat{g}_{\mathrm{DivM}}$$ depend explicitly on the partition $$\{C_m\}$$: even when the underlying probabilistic DAG $$G = (V, E)$$ is completely unchanged, merely altering how retokenization slices segments changes the limiting gradient. Even $$\widehat{g}_{\mathrm{Rollout}}$$, which avoids partition dependence, generally satisfies $$\mathbb{E}[S/L] \neq \mathbb{E}[S]/\mathbb{E}[L]$$ whenever $$S$$ and $$L$$ covary, simply lifting single-chain GRPO's length bias ([Liu et al., 2025](#ref-dr-grpo)) from the segment level to the rollout level.
 
 ## Quantitative Bias Analysis Across Normalizations
 
@@ -252,6 +252,20 @@ The third term captures within-rollout segment-length imbalance: even if every r
 
 3. <span id="ref-compaction-rl"></span>Yujiang Li et al. **CompactionRL: Reinforcement Learning with Context Compaction for Long-Horizon Agents.** 2026. [arXiv:2607.05378](https://arxiv.org/abs/2607.05378).
 
-4. <span id="ref-agent-lightning"></span>Zhiyuan He et al. **Agent Lightning v1.0: Towards Harnessed Agentic RL.** 2026. [arXiv:2608.17528](https://arxiv.org/abs/2608.17528).
+4. <span id="ref-ppo"></span>John Schulman et al. **Proximal Policy Optimization Algorithms.** 2017. [arXiv:1707.06347](https://arxiv.org/abs/1707.06347).
 
-5. <span id="ref-marl-workflows"></span>Yifan Zeng et al. **When Does Multi-Agent RL Improve LLM Workflows? Workflow, Scale, and Policy-Sharing Tradeoffs.** 2026. [arXiv:2605.24202](https://arxiv.org/abs/2605.24202).
+5. <span id="ref-agent-lightning"></span>Zhiyuan He et al. **Agent Lightning v1.0: Towards Harnessed Agentic RL.** 2026. [arXiv:2608.17528](https://arxiv.org/abs/2608.17528).
+
+6. <span id="ref-marl-workflows"></span>Yifan Zeng et al. **When Does Multi-Agent RL Improve LLM Workflows? Workflow, Scale, and Policy-Sharing Tradeoffs.** 2026. [arXiv:2605.24202](https://arxiv.org/abs/2605.24202).
+
+7. <span id="ref-search-r1"></span>Bowen Jin et al. **Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning.** 2025. [arXiv:2503.09516](https://arxiv.org/abs/2503.09516).
+
+8. <span id="ref-reinforce"></span>Ronald J. Williams. **Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning.** _Machine Learning_, 8, 229–256, 1992. [doi:10.1007/BF00992696](https://doi.org/10.1007/BF00992696).
+
+9. <span id="ref-scg"></span>John Schulman, Nicolas Heess, Theophane Weber, and Pieter Abbeel. **Gradient Estimation Using Stochastic Computation Graphs.** 2015. [arXiv:1506.05254](https://arxiv.org/abs/1506.05254).
+
+10. <span id="ref-pact"></span>Jiayan Fu et al. **PACT: From Credit Assignment to Critic Alignment.** 2026. [arXiv:2609.26355](https://arxiv.org/abs/2609.26355).
+
+11. <span id="ref-van-der-vaart"></span>A. W. van der Vaart. **Asymptotic Statistics.** Cambridge University Press, 1998. [doi:10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).
+
+12. <span id="ref-dr-grpo"></span>Zichen Liu et al. **Understanding R1-Zero-Like Training: A Critical Perspective.** 2025. [arXiv:2503.20783](https://arxiv.org/abs/2503.20783).
