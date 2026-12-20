@@ -30,6 +30,27 @@ $$
 
 The $$M$$ segments intercepted by the training proxy correspond to a disjoint partition of the node set, $$V = \bigsqcup_{m=1}^{M} C_m$$.
 
+<figure class="gf-figure" id="fig-harness-dag">
+  <div class="gf-head">
+    <div class="gf-head-text">
+      <div class="gf-title">Token-level DAG gradient weighting</div>
+      <div class="gf-sub">One batch with a short chain (<em>τ</em><sub>1</sub>) and a fork–join compaction DAG (<em>τ</em><sub>2</sub>). Hover any segment to trace its causal path.</div>
+    </div>
+    <div class="gf-segbar" role="group" aria-label="Loss normalization mode">
+      <button type="button" class="gf-segbtn is-active" data-norm-mode="tm" aria-pressed="true"><span class="gf-swatch is-teal"></span>token-mean</button>
+      <button type="button" class="gf-segbtn" data-norm-mode="rollout" aria-pressed="false"><span class="gf-swatch is-ochre"></span>rollout-level</button>
+      <button type="button" class="gf-segbtn" data-norm-mode="seg" aria-pressed="false"><span class="gf-swatch is-crimson"></span>seq-mean-token-mean</button>
+    </div>
+  </div>
+  <div class="gf-dag-wrap">
+    <svg class="gf-dag-svg" viewBox="0 0 760 326" role="img" aria-label="Token-level DAG of two Harness RL rollouts showing per-token weights under three loss normalizations"></svg>
+  </div>
+  <div class="gf-inspect" data-dag-inspect></div>
+  <figcaption class="gf-caption">
+    Figure 1: Per-token gradient weights relative to the batch average (1.00×) across two rollouts (33 tokens, 7 proxy-intercepted segments). Switching normalization redistributes weight across rollouts or across segments within the same rollout.
+  </figcaption>
+</figure>
+
 ## Asymptotic Policy Gradient Theorem on DAGs
 
 The core intuition is elementary. Once a Harness rollout is written as a token-level DAG $$G = (V, E)$$, batch-wide `token-mean` has a random denominator—even the graph topology and node count $$\lvert V\rvert$$ are random—so unbiasedness is not obvious at first glance. Dividing numerator and denominator by the rollout count $$N$$, however, rewrites the estimator as the ratio of two i.i.d. sample averages. The law of large numbers collapses this ratio to the expected policy gradient divided by the expected total length, differing only by a positive scalar that preserves direction. By contrast, placing random factors $$1/L$$, $$1/\lvert C_m\rvert$$, or $$1/M$$ inside the sum produces an expectation of ratios, tilting the update direction whenever length or segmentation correlates with gradient contribution.
@@ -141,6 +162,50 @@ $$
 
 The contrast is stark. Both $$\widehat{g}_{\mathrm{Seg}}$$ and $$\widehat{g}_{\mathrm{DivM}}$$ depend explicitly on the partition $$\{C_m\}$$: even when the underlying probabilistic DAG $$G = (V, E)$$ is completely unchanged, merely altering how retokenization slices segments changes the limiting gradient. Even $$\widehat{g}_{\mathrm{Rollout}}$$, which avoids partition dependence, generally satisfies $$\mathbb{E}[S/L] \neq \mathbb{E}[S]/\mathbb{E}[L]$$ whenever $$S$$ and $$L$$ covary, simply lifting single-chain GRPO's length bias ([Liu et al., 2025](#ref-dr-grpo)) from the segment level to the rollout level.
 
+<div style="overflow-x: auto;">
+<table class="hrl-compare-table">
+  <thead>
+    <tr>
+      <th>Normalization</th>
+      <th>Systems</th>
+      <th>Asymptotic Limit</th>
+      <th>Partition Invariant?</th>
+      <th>Directional Bias</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>token-mean</code></td>
+      <td>CompactionRL, DAPO</td>
+      <td>$$\frac{1}{\mathbb{E}[L]}\nabla_\theta J_x(\theta)$$</td>
+      <td>Yes</td>
+      <td>$$O(1/N) \to 0$$</td>
+    </tr>
+    <tr>
+      <td><code>rollout-level</code></td>
+      <td>Agent Lightning, <code>slime</code></td>
+      <td>$$\mathbb{E}[S / L]$$</td>
+      <td>Yes</td>
+      <td>$$\Theta(1)$$ (length bias)</td>
+    </tr>
+    <tr>
+      <td><code>seq-mean-token-mean</code></td>
+      <td>Multi-agent workflows, GRPO</td>
+      <td>$$\frac{1}{\mathbb{E}[M]}\mathbb{E}\!\left[\sum_m \frac{S_m}{\lvert C_m\rvert}\right]$$</td>
+      <td>No</td>
+      <td>$$\Theta(1)$$ (role capture + length)</td>
+    </tr>
+    <tr>
+      <td><code>div-M</code></td>
+      <td>Segment-count averaging</td>
+      <td>$$\mathbb{E}[S / M]$$</td>
+      <td>No</td>
+      <td>$$\Theta(1)$$ (split-count bias)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
 ## Quantitative Bias Analysis Across Normalizations
 
 Having established that batch-wide `token-mean` is asymptotically unbiased while the alternative normalizations converge to biased limits, we now quantify the magnitude and structure of each bias.
@@ -222,6 +287,46 @@ $$
 
 we have $$\langle \mathbb{E}[\widehat{g}_{\mathrm{Rollout}}],\, \nabla_\theta J_x(\theta) \rangle < 0$$, meaning the angular error exceeds $$90^\circ$$ and the expected update points strictly downhill.
 
+<figure class="gf-figure" id="fig-bias-explorer">
+  <div class="gf-head">
+    <div class="gf-head-text">
+      <div class="gf-title">Finite-batch directional bias &amp; gradient reversal</div>
+      <div class="gf-sub">Exact binomial expectation on a two-type rollout mixture with true policy gradient ∇<sub><em>θ</em></sub><em>J</em> = (1, 0).</div>
+    </div>
+    <div class="gf-segbar" role="group" aria-label="Preset regimes">
+      <button type="button" class="gf-segbtn" data-preset="mild" aria-pressed="false">Mild skew</button>
+      <button type="button" class="gf-segbtn is-active" data-preset="skew" aria-pressed="true">Heavy length gap</button>
+      <button type="button" class="gf-segbtn" data-preset="reversal" aria-pressed="false"><span class="gf-swatch is-crimson"></span>Reversal</button>
+    </div>
+  </div>
+  <div class="gf-explorer-grid">
+    <svg class="gf-compass-svg" viewBox="0 0 296 232" role="img" aria-label="2D vector compass comparing expected gradient direction of token-mean and rollout-level normalizations"></svg>
+    <svg class="gf-curve-svg" viewBox="0 0 392 232" role="img" aria-label="Angular error versus batch size N showing O(1/N) decay for token-mean and constant bias for rollout-level"></svg>
+  </div>
+  <div class="gf-controls">
+    <label class="gf-control">
+      <span class="gf-control-row"><span>Batch size <em>N</em></span><output data-val="N">16</output></span>
+      <input class="gf-range" type="range" data-param="N" min="1" max="64" step="1" value="16">
+    </label>
+    <label class="gf-control">
+      <span class="gf-control-row"><span>Length ratio <em>L</em><sub>long</sub> / <em>L</em><sub>short</sub></span><output data-val="r">5.0×</output></span>
+      <input class="gf-range" type="range" data-param="r" min="1.5" max="8.0" step="0.5" value="5.0">
+    </label>
+    <label class="gf-control">
+      <span class="gf-control-row"><span>Reward–length skew <em>α</em></span><output data-val="alpha">1.25</output></span>
+      <input class="gf-range" type="range" data-param="alpha" min="0" max="2.2" step="0.05" value="1.25">
+    </label>
+  </div>
+  <div class="gf-inspect gf-inspect-metrics">
+    <span>Δθ<sub>TM</sub> <strong class="gf-val-tm" data-read="tm">—</strong></span>
+    <span>Δθ<sub>Rollout</sub> <strong class="gf-val-rollout" data-read="rollout">—</strong></span>
+    <span class="gf-status-text" data-read="status"></span>
+  </div>
+  <figcaption class="gf-caption">
+    Figure 2: Short rollout (<em>L</em> = 1, <em>s</em> = (1 − <em>α</em>, 0.65)) and long rollout (<em>L</em> = <em>r</em>, <em>s</em> = (1 + <em>α</em>, −0.65)) sampled with equal probability. Drag <em>α</em> past (<em>r</em> + 1)/(<em>r</em> − 1) — or click <em>Reversal</em> — to watch <code>rollout-level</code> cross 90° while <code>token-mean</code> decays at <em>O</em>(1/<em>N</em>).
+  </figcaption>
+</figure>
+
 ### Segment-level seq-mean-token-mean
 
 Finally, for segment-level `seq-mean-token-mean` (Eq. 15), let $$\mu_M := \mathbb{E}[M]$$. Using $$S = \sum_{m=1}^{M} S_m$$, we split the numerator sum $$\sum_{m=1}^{M} S_m / \lvert C_m\rvert$$ into a rollout-average segment-length term $$L / M$$ and a within-rollout deviation term:
@@ -269,3 +374,5 @@ The third term captures within-rollout segment-length imbalance: even if every r
 11. <span id="ref-van-der-vaart"></span>A. W. van der Vaart. **Asymptotic Statistics.** Cambridge University Press, 1998. [doi:10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).
 
 12. <span id="ref-dr-grpo"></span>Zichen Liu et al. **Understanding R1-Zero-Like Training: A Critical Perspective.** 2025. [arXiv:2503.20783](https://arxiv.org/abs/2503.20783).
+
+<script defer src="{{ '/assets/js/harness-rl-figures.js' | relative_url }}"></script>

@@ -97,3 +97,25 @@ All seven `test/integration_*.sh` scripts are gated by `unit-tests.yml`; run the
 - Keep publication entries in `_bibliography/papers.bib`. Add a paper to homepage Selected Publications (`selected = {true}`) only when the user explicitly requests it; otherwise use `selected = {false}`.
 - Mark corresponding authors with `†` appended to their BibTeX family names. Explain `* Equal contribution · † Corresponding authors` once on the Publications page, not in each entry or on the homepage. Mark equal contributors with `*` appended to their BibTeX family names only when the user specifies which authors contributed equally.
 - Display Jiayan Fu in bold without an underline. Keep full author lists and readable spacing; do not reserve an empty thumbnail column for papers without previews.
+
+## Website visual & interactive diagram style (Anthropic × Goodfire)
+
+Default to a restrained **Anthropic Research × Goodfire Research** editorial aesthetic across the entire site, static figures, and interactive blog visualizations:
+
+- **Full-site warm paper & dual-accent palette**:
+  - Light mode: warm archival off-white canvas (`#f9faf5`), deep cool-charcoal ink (`#1d272a`), muted slate metadata (`#687275`), crisp `1px` hairlines (`#deded8` / `#e3e7e6`), warm neutral code background (`#f0f0eb`).
+  - Dual accent split: restrained deep slate-blue (`#2f6fa8`) for body links; Goodfire burnt terracotta (`#c4650d`) for active navbar underlines, TOC active indicators, and focal emphasis.
+  - Dark mode: calibrated warm-charcoal palette (`#181a1b` canvas, `#202325` surface, `#e8ecef` ink, `#2e3437` hairlines, `#6ba5d8` links, `#e8963e` terracotta accent).
+- **Editorial framing hierarchy**:
+  - Homepage highlights (`Selected Papers`, `Selected Blogs`, `Experience`): clean elevated white cards (`#ffffff`, `1px solid #deded8`, subtle radius, zero drop shadows).
+  - `/blog/` and `/publications/` index lists: borderless editorial rows separated by `1px` hairlines (`#deded8`), no outer card boxes.
+  - Blog interactive figures: breathe directly on the page canvas (`background: transparent; border: 0`) using soft, borderless flat tinted bands (`#f1f6f4`, `#f7f2e7`, `#f8eff2`, `#f5f5f1` in light mode; subtle 4–9% alpha washes in dark mode).
+- **Typography**: `Source Serif 4` for headings, titles, and math symbols; `Inter` for body and UI; `JetBrains Mono` with `tabular-nums` for readouts, ticks, and uppercase tracked eyebrows (`9.5px`, `letter-spacing: 0.09em`). Use muted italic `Figure N: ...` captions below figures.
+- **Interactive instrument UX (Goodfire pattern)**:
+  - Use crisp `1px`-bordered segmented controls (`border-radius: 3px`) with `7×7px` colored square swatches (`■`) instead of chunky pill buttons.
+  - Limit diagram semantic accents to at most 3 low-to-medium saturation tones: sage-teal (`#239b80`) for unbiased/baseline, burnt ochre (`#c4650d`) for secondary/moderate bias, and crimson/rose (`#c44839` / `#b53768`) for failure/reversal.
+  - Include curated one-click regime presets alongside minimal hairline sliders (`1.5px` track, small square charcoal thumb), hover/focus causal isolation (dimming unrelated nodes/paths to ~15–22% opacity), and a clean left-bordered inspector line. Prefer exact closed-form or finite-support calculations over synthetic curves.
+- **Anti-clutter & mandatory visual verification**:
+  - Never use neon/rainbow palettes, CSS gradients, glowing shadows, decorative emojis inside diagrams, or bulky boxed legends (prefer direct inline curve labels).
+  - Never place competing labels on the same horizontal edge of a narrow SVG node/box; center titles above, values below, and dedicate a separate metadata column.
+  - Before reporting any new or edited visual/interactive figure or layout change as done, render it on the local Jekyll server and visually inspect a screenshot to confirm zero overlapping text, clipping, or dark-mode contrast issues.
