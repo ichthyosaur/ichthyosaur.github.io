@@ -108,7 +108,7 @@ I am always happy to discuss research ideas in reinforcement learning for LLMs. 
 <div class="selected-blogs-grid">
   <a class="site-card blog-teaser-card" href="{% post_url 2026-12-16-harness-rl-loss-normalization %}">
     <div class="blog-teaser-media">
-      <img src="{{ '/assets/img/blog/harness-dag-teaser.svg' | relative_url }}" alt="Token-level DAG for Harness RL" loading="lazy">
+      <img src="{{ '/assets/img/blog/harness-dag-teaser.svg?v=2' | relative_url }}" alt="Token-level DAG for Harness RL" loading="lazy">
     </div>
     <div class="blog-teaser-body">
       <div class="blog-teaser-date">December 16, 2026</div>
@@ -119,7 +119,7 @@ I am always happy to discuss research ideas in reinforcement learning for LLMs. 
 
   <a class="site-card blog-teaser-card" href="{% post_url 2026-10-09-sao-critic-updates %}">
     <div class="blog-teaser-media">
-      <img src="{{ '/assets/img/blog/ppo-independent-updates.png' | relative_url }}" alt="PPO and critic update data flow" loading="lazy">
+      <img src="{{ '/assets/img/blog/sao-critic-teaser.svg' | relative_url }}" alt="PPO independent critic update versus SAO in-sample critic feedback loop" loading="lazy">
     </div>
     <div class="blog-teaser-body">
       <div class="blog-teaser-date">October 9, 2026</div>

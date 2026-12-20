@@ -3,6 +3,7 @@ layout: post
 title: "In-Sample Bias in SAO's Critic Updates"
 date: 2026-10-09 17:40:00 +0800
 description: "Why a lower critic loss on the current rollout batch does not necessarily mean better value estimates for the actor."
+thumbnail: /assets/img/blog/sao-critic-teaser.svg
 tags: [Reinforcement Learning, LLM, PPO, Critic]
 categories: [Research Notes]
 related_posts: false

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225" role="img" aria-label="Variance stabilization of Bernoulli rewards under GRPO standard-deviation normalization">
+  <rect width="360" height="225" fill="#ffffff"/>
+
+  <!-- Top subtitle row (no box, pure already-clean.goodfire.com editorial feel) -->
+  <text x="24" y="24" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="9.5" font-weight="500" fill="#222629">Reward variance across difficulty</text>
+  <text x="336" y="24" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#7a858c">p ∈ (0, 1)</text>
+
+  <!-- Whisper-thin warm stone horizontal reference lines (no left axis spine) -->
+  <line x1="36" y1="58" x2="314" y2="58" stroke="#d8d3c9" stroke-width="0.75" stroke-dasharray="2 3.5"/>
+  <line x1="36" y1="114" x2="314" y2="114" stroke="#e1e6e9" stroke-width="0.75"/>
+  <line x1="36" y1="170" x2="314" y2="170" stroke="#c8d1d6" stroke-width="0.85"/>
+
+  <!-- Y tick labels -->
+  <text x="30" y="61" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#7a858c">1.0</text>
+  <text x="30" y="117" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#7a858c">0.5</text>
+  <text x="30" y="173" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#7a858c">0</text>
+
+  <!-- Subtle sampled beeswarm-style dots around RLOO p(1-p) curve -->
+  <g fill="#b08877" opacity="0.52">
+    <circle cx="66" cy="144" r="1.9"/><circle cx="72" cy="139" r="1.9"/><circle cx="94" cy="121" r="1.9"/>
+    <circle cx="106" cy="113" r="1.9"/><circle cx="122" cy="103" r="1.9"/><circle cx="136" cy="96" r="1.9"/>
+    <circle cx="152" cy="91" r="1.9"/><circle cx="168" cy="88" r="1.9"/><circle cx="175" cy="93" r="1.9"/>
+    <circle cx="184" cy="89" r="1.9"/><circle cx="200" cy="93" r="1.9"/><circle cx="216" cy="98" r="1.9"/>
+    <circle cx="234" cy="107" r="1.9"/><circle cx="250" cy="117" r="1.9"/><circle cx="268" cy="131" r="1.9"/>
+    <circle cx="284" cy="144" r="1.9"/>
+  </g>
+
+  <!-- Subtle sampled dots along GRPO constant variance line -->
+  <g fill="#71948b" opacity="0.55">
+    <circle cx="64" cy="60" r="1.9"/><circle cx="88" cy="56" r="1.9"/><circle cx="114" cy="59" r="1.9"/>
+    <circle cx="140" cy="57" r="1.9"/><circle cx="166" cy="60" r="1.9"/><circle cx="192" cy="56" r="1.9"/>
+    <circle cx="218" cy="59" r="1.9"/><circle cx="244" cy="57" r="1.9"/><circle cx="270" cy="60" r="1.9"/>
+    <circle cx="294" cy="57" r="1.9"/>
+  </g>
+
+  <!-- RLOO variance curve p(1-p) (rescaled to peak at y=88) -->
+  <path d="M 38 170 Q 175 6 312 170" fill="none" stroke="#ac6538" stroke-width="1.35" stroke-dasharray="3 2.5"/>
+
+  <!-- GRPO variance-stabilized line (flat mineral teal) -->
+  <line x1="46" y1="58" x2="294" y2="58" stroke="#28627b" stroke-width="1.5"/>
+  <circle cx="294" cy="58" r="2.6" fill="#28627b"/>
+  <circle cx="175" cy="88" r="2.6" fill="#ac6538"/>
+
+  <!-- Direct end-of-line & inline annotations -->
+  <text x="302" y="61" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="600" fill="#28627b">GRPO</text>
+  <text x="175" y="132" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="8.8" fill="#ac6538">RLOO · p(1 − p)</text>
+
+  <!-- X-axis ticks -->
+  <text x="38" y="184" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#7a858c">0</text>
+  <text x="175" y="184" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#7a858c">0.5</text>
+  <text x="312" y="184" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#7a858c">1</text>
+
+  <!-- Footer hairline -->
+  <line x1="24" y1="196" x2="336" y2="196" stroke="#e1e6e9" stroke-width="0.8"/>
+  <text x="24" y="211" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="8.5" fill="#677179">Dividing by √(p(1 − p)) maps to arcsin √p</text>
+</svg>

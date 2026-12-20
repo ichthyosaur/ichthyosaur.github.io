@@ -3,6 +3,7 @@ layout: post
 title: "A Variance-Stabilizing Perspective on GRPO Advantage Normalization"
 date: 2026-08-03 12:00:00 +0800
 description: "Connecting GRPO's standard-deviation normalization to a minimax variance-stabilizing transformation of binary success rates."
+thumbnail: /assets/img/blog/grpo-variance-teaser.svg
 tags: [Reinforcement Learning, LLM, GRPO]
 categories: [Research Notes]
 related_posts: false

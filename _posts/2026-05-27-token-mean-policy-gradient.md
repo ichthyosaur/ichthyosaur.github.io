@@ -3,6 +3,7 @@ layout: post
 title: "Token-Mean Aggregation Is Asymptotically Unbiased"
 date: 2026-05-27 12:00:00 +0800
 description: "How the law of large numbers explains the asymptotic unbiasedness of token-mean aggregation, up to a positive gradient scale."
+thumbnail: /assets/img/blog/token-mean-teaser.svg
 tags: [Reinforcement Learning, LLM, DAPO, GRPO]
 categories: [Research Notes]
 related_posts: false

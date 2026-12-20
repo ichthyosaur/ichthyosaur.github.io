@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" width="360" height="225" role="img" aria-label="Comparison of PPO independent critic update versus SAO in-sample critic feedback loop">
+  <rect width="360" height="225" fill="#ffffff"/>
+
+  <!-- Left panel: PPO -->
+  <text x="18" y="26" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10" font-weight="600" fill="#222629">PPO</text>
+  <text x="45" y="26" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="9" fill="#7a858c">out-of-sample</text>
+
+  <!-- Vertical separator -->
+  <line x1="180" y1="18" x2="180" y2="184" stroke="#e1e6e9" stroke-width="0.8"/>
+
+  <!-- Right panel: SAO -->
+  <text x="196" y="26" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10" font-weight="600" fill="#222629">SAO</text>
+  <text x="223" y="26" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="9" fill="#ac6538">in-sample ×K</text>
+
+  <!-- PPO graph (vertical flow, clean mineral pills, smooth curves) -->
+  <!-- Batch -> Actor & Batch -> Critic -->
+  <path d="M 96 76 C 96 98, 56 96, 56 122" fill="none" stroke="#71948b" stroke-width="1.35"/>
+  <path d="M 96 76 C 96 98, 134 96, 134 122" fill="none" stroke="#8b959c" stroke-width="1.15"/>
+
+  <rect x="58" y="44" width="76" height="32" rx="4" fill="#f2f5f6" stroke="#c8d1d6" stroke-width="0.9"/>
+  <text x="96" y="63" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10" fill="#222629">rollout τ</text>
+
+  <rect x="20" y="122" width="72" height="36" rx="4" fill="#ffffff" stroke="#28627b" stroke-width="1"/>
+  <text x="56" y="138" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10" font-weight="500" fill="#222629">actor</text>
+  <text x="56" y="151" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#28627b">uses V_old</text>
+
+  <rect x="100" y="122" width="68" height="36" rx="4" fill="#f2f5f6" stroke="#c8d1d6" stroke-width="0.9"/>
+  <text x="134" y="138" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10" fill="#222629">critic</text>
+  <text x="134" y="151" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#677179">→ V_new</text>
+
+  <!-- SAO graph (in-sample K-step coupling) -->
+  <path d="M 270 76 L 270 96" fill="none" stroke="#ac6538" stroke-width="1.45"/>
+  <path d="M 270 130 L 270 148" fill="none" stroke="#ac6538" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+  <!-- Self-loop xK on Critic -->
+  <path d="M 314 106 C 332 100, 332 126, 314 120" fill="none" stroke="#ac6538" stroke-width="1.2"/>
+
+  <rect x="232" y="44" width="76" height="32" rx="4" fill="#f2f5f6" stroke="#c8d1d6" stroke-width="0.9"/>
+  <text x="270" y="63" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10" fill="#222629">rollout τ</text>
+
+  <rect x="226" y="96" width="88" height="34" rx="4" fill="#f8eee6" stroke="#cca58a" stroke-width="1"/>
+  <text x="308" y="106" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.8" fill="#ac6538">×K</text>
+  <text x="270" y="117" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10" font-weight="500" fill="#222629">critic fit</text>
+
+  <rect x="226" y="148" width="88" height="32" rx="4" fill="#ffffff" stroke="#ac6538" stroke-width="1"/>
+  <text x="270" y="162" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10" font-weight="500" fill="#222629">actor</text>
+  <text x="270" y="174" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" fill="#ac6538">shrunk A(τ)</text>
+
+  <!-- Footer hairline -->
+  <line x1="18" y1="194" x2="342" y2="194" stroke="#e1e6e9" stroke-width="0.8"/>
+  <text x="18" y="210" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="8.5" fill="#677179">Unbiased advantage estimate</text>
+  <text x="342" y="210" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="8.5" fill="#ac6538">In-sample leakage bias</text>
+</svg>

@@ -3,6 +3,7 @@ layout: post
 title: "Loss Normalization in Harness RL: An Asymptotic Policy Gradient Theorem on DAGs"
 date: 2026-12-16 23:27:00 +0800
 description: "Modeling Harness RL rollouts as random token-level DAGs to prove asymptotic unbiasedness of batch-wide token-mean and decompose the permanent biases of rollout- and segment-level normalizations."
+thumbnail: /assets/img/blog/harness-dag-teaser.svg?v=2
 tags: [Reinforcement Learning, LLM, Agentic RL, DAPO, GRPO]
 categories: [Research Notes]
 related_posts: false
