@@ -40,11 +40,9 @@ We prove that three regularity conditions—Completeness, Prefix Consistency, an
 
 ## Selected Blogs
 
-[Are SAO's Critic Updates Really Better?]({% post_url 2026-10-09-sao-critic-updates %}) — October 9, 2026
+[Loss Normalization in Harness RL: An Asymptotic Policy Gradient Theorem on DAGs]({% post_url 2026-12-16-harness-rl-loss-normalization %}) — December 16, 2026
 
-[Why Normalize GRPO Advantages? A Variance-Stabilizing Perspective]({% post_url 2026-08-03-grpo-variance-stabilization %}) — August 3, 2026
-
-[Token-Mean Aggregation Is Asymptotically Unbiased]({% post_url 2026-05-27-token-mean-policy-gradient %}) — May 27, 2026
+[In-Sample Bias in SAO's Critic Updates]({% post_url 2026-10-09-sao-critic-updates %}) — October 9, 2026
 
 ## Experience
 

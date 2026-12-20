@@ -26,6 +26,13 @@ module.exports = {
       // and page chrome (scroll-progress bar, ToC) bleeds through a zoomed image.
       "medium-zoom-overlay",
       "medium-zoom-image--opened",
+      // tocbot injects sidebar TOC classes dynamically at runtime.
+      "toc-list",
+      "toc-list-item",
+      "toc-link",
+      "is-active-link",
+      "is-collapsed",
+      "is-collapsible",
     ],
   },
 };

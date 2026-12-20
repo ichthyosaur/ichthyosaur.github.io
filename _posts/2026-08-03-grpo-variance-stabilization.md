@@ -1,230 +1,132 @@
 ---
 layout: post
-title: "Why Normalize GRPO Advantages? A Variance-Stabilizing Perspective"
+title: "A Variance-Stabilizing Perspective on GRPO Advantage Normalization"
 date: 2026-08-03 12:00:00 +0800
 description: "Connecting GRPO's standard-deviation normalization to a minimax variance-stabilizing transformation of binary success rates."
 tags: [Reinforcement Learning, LLM, GRPO]
 categories: [Research Notes]
 related_posts: false
 math: true
+citation: true
+toc:
+  sidebar: left
 ---
 
-Among critic-free methods for LLM reinforcement learning, RLOO-style advantage estimation ([Ahmadian et al., 2024](#ref-rloo)) is a particularly clean choice: subtract a baseline without dividing by the reward standard deviation. This connects directly to the REINFORCE family of policy-gradient estimators ([Williams, 1992](#ref-reinforce)). The [DeepSeek-V3.2 technical report, Section 3.1](#ref-deepseek-v32) also uses group-mean-centered rewards without standard-deviation normalization.
+In critic-free LLM reinforcement learning, RLOO ([Ahmadian et al., 2024](#ref-rloo)) and DeepSeek-V3.2 ([DeepSeek-AI, 2025](#ref-deepseek-v32), Section 3.1) center rollout rewards around a group baseline without dividing by the reward standard deviation, staying directly aligned with REINFORCE ([Williams, 1992](#ref-reinforce)). For a fixed group size $$G > 1$$, RLOO's leave-one-out centering simply rescales group-mean centering by $$G/(G-1)$$. Original GRPO ([Shao et al., 2024](#ref-deepseekmath), Section 4.1.2) goes one step further and divides by the group standard deviation—a factor that Dr. GRPO ([Liu et al., 2025](#ref-dr-grpo)) removes as a source of prompt-level difficulty bias.
 
-The original GRPO formulation in DeepSeekMath subtracts the group mean and divides by the group standard deviation ([Shao et al., 2024](#ref-deepseekmath), Section 4.1.2). Dr. GRPO later identifies this question-dependent scaling as a source of difficulty bias and removes it ([Liu et al., 2025](#ref-dr-grpo)). Nevertheless, normalized GRPO remains an important reference point. Could keeping this normalization have useful properties of its own?
+Yet normalized GRPO remains a standard baseline. While replacing the linear expected success-rate objective $$\max_\theta \mathbb{E}_{x \sim \mathcal{D}}[p_\theta(x)]$$ with a monotonically transformed objective $$\max_\theta \mathbb{E}_{x \sim \mathcal{D}}[f(p_\theta(x))]$$ alters the relative weighting across prompts, GRPO's division by standard deviation singles out a specific transformation: under binary rewards in the large-group limit, it follows the gradient of the unique minimax variance-stabilizing transformation of the empirical success rate.
 
-RLOO and group-mean centering should be distinguished: RLOO excludes the current sample from its baseline. For a fixed group size $$G>1$$, its centered reward is $$G/(G-1)$$ times the group-mean-centered reward. The discussion below focuses on the additional effect of dividing by the standard deviation.
+## Binary rewards and asymptotic estimation noise
 
-Here is an intuition. Let $$p_\theta(x)$$ be the probability of success on prompt $$x$$. Our original objective is
-
-$$
-\max_\theta\; \mathbb{E}_{x\sim\mathcal{D}}[p_\theta(x)].
-$$
-
-Suppose we introduce a monotonically increasing function $$f$$ and instead optimize
+Fix a prompt $$x$$ and write $$p := p_\theta(x) \in (0, 1)$$ for the policy's success probability on $$x$$. Sampling $$G$$ independent rollouts yields binary rewards
 
 $$
-\max_\theta\; \mathbb{E}_{x\sim\mathcal{D}}[f(p_\theta(x))].
+R_1, \dots, R_G \overset{\mathrm{iid}}{\sim} \mathrm{Bernoulli}(p),
+\qquad
+\hat{p}_G := \frac{1}{G}\sum_{i=1}^{G} R_i.
 $$
 
-These objectives are generally different: monotonicity preserves the ordering of success probabilities for a single prompt, but not the ordering of their averages across prompts. Still, the transformation might introduce useful statistical or optimization properties.
-
-The following derivation connects GRPO's normalization to one such property.
-
-## Binary rewards and the delta method
-
-Fix a prompt $$x$$ and sample independent trajectories from the current policy. Assume that each rollout receives a binary reward,
+For any transformation $$f$$ differentiable at $$p$$, the delta method ([van der Vaart, 1998](#ref-delta-method), Chapter 3) gives
 
 $$
-R_i\overset{\mathrm{iid}}{\sim}\operatorname{Bernoulli}(p),
-\qquad p=\Pr(R_i=1).
-$$
-
-For a group of size $$G$$, the empirical success rate is
-
-$$
-\hat p_G=\frac{1}{G}\sum_{i=1}^{G}R_i.
-$$
-
-Here $$p=p_\theta(x)$$ depends on both the policy parameters and the prompt. I suppress these dependencies when they are clear from context.
-
-For any fixed $$p\in(0,1)$$ and a function $$f$$ differentiable at $$p$$, the delta method ([van der Vaart, 1998](#ref-delta-method), Chapter 3) gives
-
-$$
-\sqrt{G}\bigl(f(\hat p_G)-f(p)\bigr)
+\sqrt{G}\bigl(f(\hat{p}_G) - f(p)\bigr)
 \xrightarrow{d}
-\mathcal{N}\!\left(0,\;p(1-p)[f'(p)]^2\right).
+\mathcal{N}\!\left(0,\; V_f(p)\right),
+\qquad
+V_f(p) := p(1-p)[f'(p)]^2.
 $$
 
-Thus,
+The asymptotic variance coefficient $$V_f(p)$$ measures the local estimation noise of the plug-in score $$f(\hat{p}_G)$$ on the $$G^{-1/2}$$ scale. Where $$V_f(p)$$ is large, estimating the transformed score from finite rollouts is comparatively noisy.
+
+## Minimax variance stabilization
+
+To minimize the worst-case asymptotic noise across success probabilities while ruling out trivial rescaling and preserving monotone ordering, consider
 
 $$
-V_f(p)=p(1-p)[f'(p)]^2
+\min_f \sup_{0 < p < 1} p(1-p)[f'(p)]^2
+\qquad
+\text{subject to}
+\qquad
+f(0) = 0,\quad f(1) = 1,\quad f'(p) \ge 0,
 $$
 
-is the asymptotic variance coefficient of the transformed estimator. It measures its local statistical noise on the $$G^{-1/2}$$ scale. If this quantity is large in some success-rate region, estimating the transformed score is relatively noisy there.
+over functions $$f : [0, 1] \to \mathbb{R}$$ that are absolutely continuous on $$[0, 1]$$ and differentiable on $$(0, 1)$$ (allowing integrable endpoint singularities in $$f'$$).
 
-## A minimax transformation
-
-Can we choose $$f$$ to minimize the worst-case asymptotic noise?
-
-Consider
+**Proposition.** Over all such transformations,
 
 $$
-\min_f\;\sup_{0<p<1}p(1-p)[f'(p)]^2,
+\sup_{0 < p < 1} V_f(p) \ge \frac{1}{\pi^2},
 $$
 
-subject to
+with equality attained by the normalized arcsine-square-root transformation
 
 $$
-f(0)=0,\qquad f(1)=1,\qquad f'(p)\geq 0.
+f_\star(p) := \frac{2}{\pi}\arcsin\sqrt{p},
 $$
 
-The endpoint constraints prevent us from making the variance arbitrarily small by simply rescaling the function. Monotonicity ensures that a higher success rate still receives a higher transformed score. We take $$f$$ to be absolutely continuous on $$[0,1]$$ and differentiable on $$(0,1)$$, allowing integrable endpoint singularities in its derivative.
+which achieves constant asymptotic variance $$V_{f_\star}(p) = \frac{1}{\pi^2}$$ for all $$p \in (0, 1)$$.
 
-Define
-
-$$
-M=\sup_{0<p<1}p(1-p)[f'(p)]^2.
-$$
-
-For finite $$M$$,
+_Proof._ Let $$M := \sup_{0 < p < 1} p(1-p)[f'(p)]^2$$. If $$M < \infty$$, then $$0 \le f'(p) \le \sqrt{M / [p(1-p)]}$$ on $$(0, 1)$$. Integrating over $$[0, 1]$$ gives
 
 $$
-p(1-p)[f'(p)]^2\leq M,
+1 = f(1) - f(0) = \int_0^1 f'(p)\,dp
+\le \sqrt{M}\int_0^1 \frac{dp}{\sqrt{p(1-p)}}
+= \pi\sqrt{M},
 $$
 
-and therefore
+and therefore $$M \ge 1/\pi^2$$. Setting $$f_\star'(p) = \frac{1}{\pi\sqrt{p(1-p)}}$$ with $$f_\star(0) = 0$$ integrates directly to $$f_\star(p) = \frac{2}{\pi}\arcsin\sqrt{p}$$, satisfies $$f_\star(1) = 1$$, and yields $$V_{f_\star}(p) = 1/\pi^2$$ throughout $$(0, 1)$$. $$\square$$
+
+## Population limit of normalized GRPO
+
+Consider now the normalized GRPO advantage from [Shao et al. (2024)](#ref-deepseekmath):
 
 $$
-f'(p)\leq\frac{\sqrt{M}}{\sqrt{p(1-p)}}.
+A_i^{\mathrm{GRPO}} := \frac{R_i - \bar{R}_G}{\sigma_G},
+\qquad
+\bar{R}_G := \hat{p}_G,
+\qquad
+\sigma_G^2 := \frac{1}{G}\sum_{j=1}^{G}(R_j - \bar{R}_G)^2,
 $$
 
-Integrating over $$[0,1]$$ yields
+with $$A_i^{\mathrm{GRPO}} := 0$$ whenever $$\sigma_G = 0$$. For binary rewards, $$\sigma_G^2 = \hat{p}_G(1 - \hat{p}_G)$$, and for any fixed $$p \in (0, 1)$$ the probability of an all-equal group vanishes exponentially as $$G \to \infty$$ (using $$G - 1$$ in the sample variance has the same limit). By the weak law of large numbers and Slutsky's theorem, for each fixed rollout index $$i$$,
 
 $$
-\begin{aligned}
-f(1)-f(0)
-&=\int_0^1 f'(p)\,dp\\
-&\leq\sqrt{M}\int_0^1\frac{dp}{\sqrt{p(1-p)}}\\
-&=\pi\sqrt{M}.
-\end{aligned}
+A_i^{\mathrm{GRPO}} - \frac{R_i - p}{\sqrt{p(1-p)}} \xrightarrow{\Pr} 0.
 $$
 
-Since $$f(1)-f(0)=1$$, we obtain the lower bound
-
-$$
-M\geq\frac{1}{\pi^2}.
-$$
-
-This bound is attained by taking
-
-$$
-f'(p)=\frac{1}{\pi\sqrt{p(1-p)}}.
-$$
-
-Using $$f(0)=0$$, we find
-
-$$
-\boxed{f(p)=\frac{2}{\pi}\arcsin\sqrt{p}.}
-$$
-
-The factor $$1/\pi$$ is necessary to satisfy $$f(1)=1$$. For this transformation,
-
-$$
-V_f(p)=\frac{1}{\pi^2},\qquad 0<p<1.
-$$
-
-It equalizes the asymptotic variance coefficient across interior success probabilities and achieves the smallest possible worst-case value under our constraints. This is the normalized arcsine-square-root variance-stabilizing transformation. The delta-method approach to variance stabilization is classical; see [van der Vaart (1998), Chapter 3](#ref-delta-method). The argument here supplies a minimax characterization under the stated endpoint constraints.
-
-## Connecting the transformation to GRPO
-
-Now consider the standard normalized GRPO advantage from [DeepSeekMath](#ref-deepseekmath),
-
-$$
-A_i^{\mathrm{GRPO}}=\frac{R_i-\bar R_G}{\sigma_G},
-$$
-
-where
-
-$$
-\bar R_G=\hat p_G,\qquad
-\sigma_G^2=\frac{1}{G}\sum_{j=1}^{G}(R_j-\bar R_G)^2.
-$$
-
-For binary rewards, $$\sigma_G^2=\hat p_G(1-\hat p_G)$$. For fixed $$p\in(0,1)$$, the law of large numbers and Slutsky's theorem imply, for each fixed rollout index $$i$$,
-
-$$
-A_i^{\mathrm{GRPO}}-
-\frac{R_i-p}{\sqrt{p(1-p)}}
-\xrightarrow{\Pr}0.
-$$
-
-We can define the advantage to be zero for all-equal reward groups; their probability vanishes as $$G\to\infty$$ for fixed interior $$p$$.
-
-To isolate the effect of normalization, consider the resulting population-normalized, on-policy update. Ignore clipping, KL regularization, and response-length weighting, and treat advantages as fixed weights when differentiating the policy loss.
-
-Under the usual score-function regularity assumptions, with a reward function that has no explicit dependence on $$\theta$$,
-
-$$
-\mathbb{E}_{\tau\sim\pi_\theta(\cdot\mid x)}
-\left[\nabla_\theta\log\pi_\theta(\tau\mid x)\right]=0.
-$$
-
-Although $$p$$ depends on $$\theta$$, it is constant with respect to the trajectory inside this expectation. Hence,
-
-$$
-\mathbb{E}\left[p\,\nabla_\theta\log\pi_\theta(\tau\mid x)\right]=0.
-$$
-
-The population-normalized update is therefore
+Evaluating the corresponding unclipped on-policy surrogate—treating advantages as stop-gradient weights—and using $$\mathbb{E}_{\tau \sim \pi_\theta(\cdot \mid x)}[\nabla_\theta \log \pi_\theta(\tau \mid x)] = 0$$ to eliminate the constant $$p$$ term, the population-normalized update on prompt $$x$$ is
 
 $$
 \begin{aligned}
 g_\infty(x)
-&=\mathbb{E}\left[
-\frac{R-p}{\sqrt{p(1-p)}}
-\nabla_\theta\log\pi_\theta(\tau\mid x)
-\right]\\
-&=\frac{\mathbb{E}\left[R\nabla_\theta\log\pi_\theta(\tau\mid x)\right]}
-{\sqrt{p(1-p)}}\\
-&=\frac{\nabla_\theta p}{\sqrt{p(1-p)}}\\
-&=\pi\,\nabla_\theta f(p).
+&:= \mathbb{E}_{\tau \sim \pi_\theta(\cdot \mid x)}\!\left[
+  \frac{R - p}{\sqrt{p(1-p)}}\,\nabla_\theta \log \pi_\theta(\tau \mid x)
+\right] \\
+&= \frac{\mathbb{E}_{\tau \sim \pi_\theta(\cdot \mid x)}\!\left[R\,\nabla_\theta \log \pi_\theta(\tau \mid x)\right]}{\sqrt{p(1-p)}} \\
+&= \frac{\nabla_\theta p_\theta(x)}{\sqrt{p_\theta(x)(1-p_\theta(x))}} \\
+&= \pi\,\nabla_\theta f_\star(p_\theta(x)).
 \end{aligned}
 $$
 
-This is exactly the gradient of the minimax variance-stabilizing transformation, up to a constant factor. Averaging over a fixed prompt distribution gives, when differentiation and expectation can be interchanged,
+Averaging over a fixed prompt distribution $$x \sim \mathcal{D}$$ (under standard conditions for differentiating under the expectation) gives
 
 $$
-\mathbb{E}_{x\sim\mathcal{D}}[g_\infty(x)]
-=\pi\,\nabla_\theta
-\mathbb{E}_{x\sim\mathcal{D}}[f(p_\theta(x))].
+\mathbb{E}_{x \sim \mathcal{D}}[g_\infty(x)]
+= \pi\,\nabla_\theta \mathbb{E}_{x \sim \mathcal{D}}\!\left[f_\star(p_\theta(x))\right].
 $$
 
-The factor $$\pi$$ changes the gradient magnitude but not its direction. The transformation itself, however, reweights prompts by $$1/\sqrt{p(1-p)}$$ relative to the original success-rate objective, so it can change the overall update direction across prompts. This prompt-dependent reweighting is also the issue discussed as difficulty bias by [Liu et al. (2025)](#ref-dr-grpo).
-
-## What this interpretation establishes
-
-The connection suggests a statistical interpretation of standard-deviation normalization: in the idealized population limit with binary rewards, GRPO's normalized update follows a transformed success-rate objective whose plug-in estimator has a minimax asymptotic variance coefficient.
-
-There are several boundaries to this conclusion:
-
-- **The minimized variance is that of the transformed success-rate estimator.** It is not the variance of the policy-gradient estimator, which also depends on the score vector and its relationship to rewards.
-- **The delta-method argument is pointwise for interior probabilities.** It is not a uniform finite-sample guarantee near $$p=0$$ or $$p=1$$, where the derivative is singular.
-- **Finite groups and practical training details matter.** Zero-variance groups, stabilizing constants in the denominator, clipping, off-policy updates, and length weighting can alter the connection.
-
-So this does not prove that normalized GRPO is universally better, or that its advantage estimator has minimum policy-gradient variance. It does identify a concrete variance-stabilizing property of the transformed objective associated with its population-normalized update—a possible reason to study normalization beyond its departure from the original reward objective.
+Up to the constant factor $$\pi$$, normalized GRPO in the binary-reward population limit is exact gradient ascent on the minimax variance-stabilized objective $$\mathbb{E}_{x \sim \mathcal{D}}[f_\star(p_\theta(x))]$$. The tradeoff is transparent: equalizing the plug-in value estimator's asymptotic variance $$V_{f_\star}(p)$$ across interior success rates introduces the Jacobian factor $$1/\sqrt{p(1-p)}$$, upweighting prompts near $$p \in \{0, 1\}$$ relative to the linear pass@1 objective—precisely the difficulty-bias reweighting identified by [Liu et al. (2025)](#ref-dr-grpo). Because $$V_f(p)$$ governs the pointwise delta-method variance of $$f(\hat{p}_G)$$ on $$(0, 1)$$, actual policy-gradient variance and finite-group behavior near the boundaries still depend on score norms, zero-variance groups, and denominator smoothing.
 
 ## References
 
-1. <span id="ref-rloo"></span>Arash Ahmadian, Chris Cremer, Matthias Gallé, Marzieh Fadaee, Julia Kreutzer, Olivier Pietquin, Ahmet Üstün, and Sara Hooker. **Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs.** 2024. [arXiv:2402.14740](https://arxiv.org/abs/2402.14740). See Section 2.3 for the RLOO estimator.
+1. <span id="ref-rloo"></span>Arash Ahmadian et al. **Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs.** 2024. [arXiv:2402.14740](https://arxiv.org/abs/2402.14740).
 
-2. <span id="ref-reinforce"></span>Ronald J. Williams. **Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning.** _Machine Learning_, 8, 229–256, 1992. [doi:10.1007/BF00992696](https://doi.org/10.1007/BF00992696). Background on REINFORCE and expected-reward gradients.
+2. <span id="ref-deepseek-v32"></span>DeepSeek-AI. **DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models.** 2025. [arXiv:2512.02556](https://arxiv.org/abs/2512.02556).
 
-3. <span id="ref-deepseek-v32"></span>DeepSeek-AI. **DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models.** 2025. [arXiv:2512.02556](https://arxiv.org/abs/2512.02556). Section 3.1 specifies group-mean-centered advantages without division by the standard deviation.
+3. <span id="ref-reinforce"></span>Ronald J. Williams. **Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning.** _Machine Learning_, 8, 229–256, 1992. [doi:10.1007/BF00992696](https://doi.org/10.1007/BF00992696).
 
-4. <span id="ref-deepseekmath"></span>Zhihong Shao et al. **DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.** 2024. [arXiv:2402.03300](https://arxiv.org/abs/2402.03300). Section 4.1 introduces GRPO; Section 4.1.2 gives its outcome-reward normalization.
+4. <span id="ref-deepseekmath"></span>Zhihong Shao et al. **DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.** 2024. [arXiv:2402.03300](https://arxiv.org/abs/2402.03300).
 
-5. <span id="ref-dr-grpo"></span>Zichen Liu, Changyu Chen, Wenjun Li, Penghui Qi, Tianyu Pang, Chao Du, Wee Sun Lee, and Min Lin. **Understanding R1-Zero-Like Training: A Critical Perspective.** 2025. [arXiv:2503.20783](https://arxiv.org/abs/2503.20783). Analysis of length and question-level difficulty biases, and the Dr. GRPO alternative.
+5. <span id="ref-dr-grpo"></span>Zichen Liu et al. **Understanding R1-Zero-Like Training: A Critical Perspective.** 2025. [arXiv:2503.20783](https://arxiv.org/abs/2503.20783).
 
-6. <span id="ref-delta-method"></span>A. W. van der Vaart. **Asymptotic Statistics.** Cambridge University Press, 1998. Chapter 3, “Delta Method.” [Chapter DOI: 10.1017/CBO9780511802256.004](https://doi.org/10.1017/CBO9780511802256.004). Background for the delta-method limit and variance-stabilizing transformations.
+6. <span id="ref-delta-method"></span>A. W. van der Vaart. **Asymptotic Statistics.** Cambridge University Press, 1998. [doi:10.1017/CBO9780511802256](https://doi.org/10.1017/CBO9780511802256).

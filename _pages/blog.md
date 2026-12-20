@@ -12,7 +12,16 @@ nav_order: 1
   {% for post in site.posts %}
     <li>
       <h2><a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-      <p class="post-meta">{{ post.date | date: "%B %d, %Y" }}</p>
+      <p class="post-meta">
+        {{ post.date | date: "%B %d, %Y" }}
+        {% if post.tags.size > 0 %}
+          &nbsp;&middot;&nbsp;
+          {% for tag in post.tags %}
+            <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}"><i class="fa-solid fa-hashtag fa-sm"></i> {{ tag }}</a>
+            {%- unless forloop.last %}&nbsp;{% endunless -%}
+          {% endfor %}
+        {% endif %}
+      </p>
       {% if post.description %}<p>{{ post.description }}</p>{% endif %}
     </li>
   {% endfor %}
